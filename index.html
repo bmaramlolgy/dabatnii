@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ضبطني</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, Arial, sans-serif; background: #1A1410; color: #fff; direction: rtl; min-height: 100vh; }
+
+/* NAV */
+.nav { display: flex; background: #111; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 100; }
+.nav-btn { flex: 1; padding: 11px 0; font-size: 11px; font-weight: 600; color: #555; background: none; border: none; cursor: pointer; }
+.nav-btn.active { color: #C9A876; border-bottom: 2px solid #C9A876; }
+
+/* PAGES */
+.page { display: none; padding: 16px; max-width: 480px; margin: 0 auto; padding-bottom: 20px; }
+.page.active { display: block; }
+
+/* =================== PAGE 1: CAPTURE =================== */
+.widget-preview { background: linear-gradient(145deg, #2C2010, #1A1008); border-radius: 20px; padding: 14px; margin-bottom: 18px; text-align: center; }
+.widget-frame { background: #000; border-radius: 28px; padding: 10px; display: inline-block; width: 170px; }
+.widget-screen { background: linear-gradient(180deg, #2C2418, #1A1410); border-radius: 20px; padding: 10px; }
+.widget-status { display: flex; justify-content: space-between; font-size: 10px; color: #fff; opacity: 0.6; margin-bottom: 7px; }
+.widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.widget-cell { background: rgba(255,255,255,0.06); border-radius: 9px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; }
+.widget-cell.live { background: linear-gradient(135deg, #B8895A, #8A6440); position: relative; }
+.widget-cell.live .wl { position: absolute; top: -5px; right: 5px; background: #fff; color: #6B5440; font-size: 7px; font-weight: 700; padding: 1px 5px; border-radius: 5px; }
+.widget-cell.live .wp { font-size: 20px; }
+.widget-cell.live .wb { position: absolute; bottom: 4px; width: 100%; display: flex; justify-content: space-between; padding: 0 5px; font-size: 9px; color: #fff; font-weight: 600; }
+.widget-caption { font-size: 11px; color: #C9A876; margin-top: 8px; }
+
+.capture-card { background: #FBF7F2; border-radius: 20px; padding: 16px; }
+.capture-title { font-size: 14px; font-weight: 700; color: #4A3623; text-align: center; margin-bottom: 14px; }
+.upload-zone { background: linear-gradient(135deg, #F3E9DD, #E5D5C0); border: 2px dashed #C9A876; border-radius: 16px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; margin-bottom: 12px; }
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-zone .ui { font-size: 28px; margin-bottom: 5px; }
+.upload-zone .ut { font-size: 13px; color: #8A6440; font-weight: 600; }
+.prev-img { width: 100%; height: 150px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; display: none; }
+.change-btn { display: none; background: transparent; border: 1px solid #C9A876; border-radius: 8px; padding: 4px 12px; font-size: 11px; color: #8A6440; cursor: pointer; margin-bottom: 10px; }
+.detect-bar { background: #F3E9DD; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; display: none; align-items: center; gap: 8px; font-size: 12px; color: #8A6440; }
+.pulse { animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.recog-row { display: none; margin-bottom: 10px; }
+.recog-pill { background: #fff; border: 1px solid #E5D5C0; border-radius: 20px; padding: 5px 12px; font-size: 11px; color: #6B5440; font-weight: 600; display: inline-block; }
+.amount-row { background: linear-gradient(135deg, #F3E9DD, #E5D5C0); border: 1px solid #C9A876; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: none; justify-content: space-between; align-items: center; }
+.amount-row .al { font-size: 11px; color: #8A6440; }
+.amount-row .av { font-size: 20px; font-weight: 700; color: #4A3623; }
+.amount-row .ae { font-size: 11px; color: #B8895A; text-decoration: underline; cursor: pointer; }
+.feel-label { font-size: 12px; color: #6B5440; margin-bottom: 8px; font-weight: 600; }
+.feel-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.feel-btn { flex: 1; background: #F3E9DD; border: 1.5px solid #E5D5C0; border-radius: 10px; padding: 9px 0; text-align: center; font-size: 18px; cursor: pointer; transition: all 0.15s; }
+.feel-btn.selected { background: #B8895A; border-color: #8A6440; transform: scale(1.08); }
+.planned-chip { display: flex; align-items: center; justify-content: center; gap: 6px; background: #F3E9DD; border: 1.5px dashed #C9A876; border-radius: 20px; padding: 8px 14px; margin-bottom: 14px; cursor: pointer; transition: all 0.2s; }
+.planned-chip.active { background: #B8895A; border-style: solid; border-color: #8A6440; }
+.planned-chip .pct { font-size: 12px; color: #8A6440; font-weight: 600; }
+.planned-chip.active .pct { color: #fff; }
+.send-btn { width: 100%; background: linear-gradient(135deg, #B8895A, #8A6440); color: #fff; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* =================== PAGE 2: RECAP =================== */
+.recap-header { text-align: center; margin-bottom: 18px; }
+.recap-month { font-size: 13px; color: #888; }
+.recap-title { font-size: 22px; font-weight: 700; color: #fff; margin-top: 4px; }
+.photo-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 16px; }
+.photo-thumb { aspect-ratio: 1; border-radius: 9px; background: rgba(200,168,118,0.12); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.photo-thumb.hl { background: linear-gradient(135deg, #B8895A, #8A6440); }
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.stat-card { background: #2C2418; border-radius: 13px; padding: 13px; text-align: center; }
+.stat-num { font-size: 26px; font-weight: 700; color: #C9A876; }
+.stat-lbl { font-size: 10px; color: #888; margin-top: 3px; }
+.recap-card { border-radius: 13px; padding: 13px; margin-bottom: 10px; }
+.recap-card.ins { background: rgba(200,168,118,0.1); border: 1px solid rgba(200,168,118,0.2); }
+.recap-card.win { background: rgba(29,158,117,0.08); border: 1px solid rgba(29,158,117,0.2); }
+.recap-card.rec { background: #2C2418; border: 1px solid #3a3020; }
+.rc-lbl { font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+.recap-card.ins .rc-lbl { color: #C9A876; }
+.recap-card.win .rc-lbl { color: #1D9E75; }
+.recap-card.rec .rc-lbl { color: #888; }
+.rc-txt { font-size: 13px; color: #ddd; line-height: 1.7; }
+
+/* =================== PAGE 3: WISHLIST =================== */
+.wish-header { text-align: center; margin-bottom: 16px; }
+.wish-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.wish-sub { font-size: 12px; color: #888; line-height: 1.6; }
+.behavior-tip { background: rgba(29,158,117,0.08); border: 1px solid rgba(29,158,117,0.2); border-radius: 12px; padding: 10px 13px; margin-bottom: 14px; font-size: 12px; color: #1D9E75; line-height: 1.7; }
+.add-wish-card { background: #2C2418; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+.add-wish-title { font-size: 13px; color: #C9A876; font-weight: 600; margin-bottom: 10px; }
+.wish-input { width: 100%; background: #1A1410; border: 1px solid #3a3020; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #fff; font-family: inherit; direction: rtl; margin-bottom: 8px; }
+.wish-input::placeholder { color: #555; }
+.add-wish-btn { width: 100%; background: linear-gradient(135deg, #B8895A, #8A6440); color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.wish-item { background: #2C2418; border-radius: 13px; padding: 13px; margin-bottom: 8px; transition: opacity 0.3s; }
+.wish-item.expired { opacity: 0.6; }
+.wi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.wi-name { font-size: 14px; font-weight: 600; color: #fff; }
+.wi-price { font-size: 13px; color: #C9A876; font-weight: 600; }
+.timer-wrap { background: #1A1410; border-radius: 8px; height: 5px; margin-bottom: 6px; overflow: hidden; }
+.timer-bar { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #1D9E75, #C9A876); transition: width 0.5s; }
+.timer-txt { font-size: 11px; color: #888; margin-bottom: 8px; }
+.expired-lbl { font-size: 11px; color: #1D9E75; font-weight: 600; margin-bottom: 8px; }
+.wi-actions { display: flex; gap: 8px; }
+.buy-btn { flex: 1; background: linear-gradient(135deg, #B8895A, #8A6440); color: #fff; border: none; border-radius: 8px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.del-btn { background: rgba(226,75,74,0.12); color: #E24B4A; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer; }
+
+/* =================== PAGE 4: PROFILE =================== */
+.profile-header { text-align: center; margin-bottom: 18px; padding-top: 6px; }
+.avatar { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #B8895A, #8A6440); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; margin: 0 auto 10px; border: 2px solid #C9A876; }
+.p-name { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.p-role { font-size: 12px; color: #888; margin-bottom: 8px; }
+.p-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(200,168,118,0.12); border: 1px solid rgba(200,168,118,0.25); border-radius: 20px; padding: 4px 12px; font-size: 11px; color: #C9A876; }
+.p-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.p-stat { background: #2C2418; border-radius: 12px; padding: 12px; text-align: center; }
+.p-stat-n { font-size: 24px; font-weight: 700; color: #C9A876; }
+.p-stat-l { font-size: 10px; color: #888; margin-top: 3px; }
+.sec-lbl { font-size: 11px; color: #666; font-weight: 600; margin-bottom: 8px; letter-spacing: 0.06em; }
+.p-card { background: #2C2418; border-radius: 13px; overflow: hidden; margin-bottom: 13px; }
+.p-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.p-row:last-child { border-bottom: none; }
+.p-rl { font-size: 13px; color: #888; }
+.p-rv { font-size: 13px; color: #fff; font-weight: 600; }
+.p-rv.gold { color: #C9A876; }
+.p-rv.green { color: #1D9E75; }
+.goal-note { background: rgba(29,158,117,0.08); border: 1px solid rgba(29,158,117,0.2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 11px; color: #1D9E75; line-height: 1.6; }
+.goal-item { background: #2C2418; border-radius: 13px; padding: 13px; margin-bottom: 8px; }
+.gi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.gi-name { font-size: 14px; font-weight: 600; color: #fff; }
+.gi-pct { font-size: 14px; color: #C9A876; font-weight: 700; }
+.gi-prog { background: #1A1410; border-radius: 8px; height: 5px; margin-bottom: 6px; overflow: hidden; }
+.gi-fill { height: 100%; border-radius: 8px; }
+.gi-fill.g { background: #1D9E75; }
+.gi-fill.a { background: #C9A876; }
+.gi-meta { display: flex; justify-content: space-between; font-size: 10px; color: #666; }
+.add-goal-btn { width: 100%; background: transparent; border: 1.5px dashed rgba(200,168,118,0.35); border-radius: 12px; padding: 11px; font-size: 13px; color: #C9A876; cursor: pointer; margin-bottom: 12px; }
+.edit-btn { width: 100%; background: transparent; border: 1px solid rgba(200,168,118,0.35); border-radius: 12px; padding: 11px; font-size: 13px; color: #C9A876; cursor: pointer; margin-bottom: 8px; }
+.logout-btn { width: 100%; background: transparent; border: 1px solid rgba(226,75,74,0.2); border-radius: 12px; padding: 11px; font-size: 13px; color: #E24B4A; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage(0)">📸 توثيق</button>
+  <button class="nav-btn" onclick="showPage(1)">📊 ملخص</button>
+  <button class="nav-btn" onclick="showPage(2)">📌 ناوي</button>
+  <button class="nav-btn" onclick="showPage(3)">👤 ملفي</button>
+</div>
+
+<!-- PAGE 1: CAPTURE -->
+<div class="page active" id="page0">
+  <div class="widget-preview">
+    <div class="widget-frame">
+      <div class="widget-screen">
+        <div class="widget-status"><span>●●●●</span><span>9:41</span></div>
+        <div class="widget-grid">
+          <div class="widget-cell live">
+            <span class="wl">ضبطني</span>
+            <span class="wp">☕</span>
+            <div class="wb"><span>😤</span><span>٢٢ ر.س</span></div>
+          </div>
+          <div class="widget-cell">تطبيق</div>
+          <div class="widget-cell">تطبيق</div>
+          <div class="widget-cell">تطبيق</div>
+        </div>
+      </div>
+    </div>
+    <p class="widget-caption">✨ الودجت يتحدث تلقائياً كل ما توثق شراء جديد</p>
+  </div>
+
+  <div class="capture-card">
+    <p class="capture-title">وثّق مشترياتك</p>
+    <div class="upload-zone" id="zone1">
+      <input type="file" accept="image/*" id="file1">
+      <div class="ui">📷</div>
+      <div class="ut">صوّر المنتج أو الإيصال</div>
+    </div>
+    <img id="prev1" class="prev-img">
+    <button class="change-btn" id="changeBtn" onclick="resetImg()">تغيير الصورة</button>
+    <div class="detect-bar" id="detectBar"><span class="pulse">✨</span><span>جاري التعرف على الصورة...</span></div>
+    <div class="recog-row" id="recogRow"><span class="recog-pill">🧾 إيصال شراء</span></div>
+    <div class="amount-row" id="amountRow">
+      <div><div class="al">المبلغ المكتشف</div><div class="av">٤٨ ر.س</div></div>
+      <span class="ae">✏️ تعديل</span>
+    </div>
+    <p class="feel-label">كيف تحس الحين؟</p>
+    <div class="feel-row">
+      <div class="feel-btn" onclick="selectFeel(this)">😊</div>
+      <div class="feel-btn" onclick="selectFeel(this)">😔</div>
+      <div class="feel-btn" onclick="selectFeel(this)">😤</div>
+      <div class="feel-btn" onclick="selectFeel(this)">😴</div>
+      <div class="feel-btn" onclick="selectFeel(this)">🎉</div>
+    </div>
+    <div class="planned-chip" id="plannedChip" onclick="togglePlanned()">
+      <span>📌</span><span class="pct">كان مخططاً؟ اضغط هنا لو نعم</span>
+    </div>
+    <button class="send-btn" id="sendBtn" disabled onclick="handleSend()">شارك اللحظة 🚀</button>
+  </div>
+</div>
+
+<!-- PAGE 2: RECAP -->
+<div class="page" id="page1">
+  <div class="recap-header">
+    <div class="recap-month">يونيو ٢٠٢٦</div>
+    <div class="recap-title">ملخص الشهر</div>
+  </div>
+  <div class="photo-strip">
+    <div class="photo-thumb hl">☕</div>
+    <div class="photo-thumb">📱</div>
+    <div class="photo-thumb hl">🍔</div>
+    <div class="photo-thumb">🛍️</div>
+    <div class="photo-thumb">☕</div>
+    <div class="photo-thumb">👟</div>
+    <div class="photo-thumb hl">🎮</div>
+    <div class="photo-thumb">☕</div>
+    <div class="photo-thumb">🍕</div>
+    <div class="photo-thumb">🛒</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num">٤٢٪</div><div class="stat-lbl">إنفاق عاطفي</div></div>
+    <div class="stat-card"><div class="stat-num">٦/١٤</div><div class="stat-lbl">غير مخطط له</div></div>
+  </div>
+  <div class="recap-card ins">
+    <div class="rc-lbl">أبرز نمط</div>
+    <div class="rc-txt">تميل لاستخدام الأكل كوسيلة للتعامل مع التوتر — ٥ من أصل ٧ طلبات مطعم هذا الشهر صارت في أيام الضغط العالي 😤</div>
+  </div>
+  <div class="recap-card win">
+    <div class="rc-lbl">إنجاز هذا الشهر 🏆</div>
+    <div class="rc-txt">قللت الإنفاق العاطفي ١٨٪ مقارنة بالشهر اللي قبله — استمر على هذا 💪</div>
+  </div>
+  <div class="recap-card rec">
+    <div class="rc-lbl">توصية بسيطة</div>
+    <div class="rc-txt">بدل مقاومة الرغبة، خصص لنفسك "مساحة راحة" واضحة وقت الضغط — وجبة محددة أو خيار جاهز مسبقًا — حتى ما يتحول التوتر إلى إنفاق اندفاعي متكرر</div>
+  </div>
+</div>
+
+<!-- PAGE 3: WISHLIST -->
+<div class="page" id="page2">
+  <div class="wish-header">
+    <div class="wish-title">📌 أشياء ناوي أشتريها</div>
+    <div class="wish-sub">انتظر ٤٨ ساعة قبل الشراء — لو لسا تبغاه، اشتريه بثقة</div>
+  </div>
+  <div class="behavior-tip">💡 الدراسات تقول إن ٧٢٪ من قرارات الشراء العاطفية تتراجع عنها خلال ٤٨ ساعة. المؤقت يساعدك تميز بين "أبغاه" و"أحتاجه".</div>
+  <div class="add-wish-card">
+    <div class="add-wish-title">أضف شيء تفكر تشتريه</div>
+    <input type="text" class="wish-input" id="wishName" placeholder="اسم الشيء (مثال: سماعات سوني)">
+    <input type="text" class="wish-input" id="wishPrice" placeholder="السعر التقريبي">
+    <button class="add-wish-btn" onclick="addWish()">أضف للقائمة ⏱️</button>
+  </div>
+  <div id="wishList">
+    <div class="wish-item" id="demo-w1">
+      <div class="wi-top"><div class="wi-name">سماعات AirPods Pro</div><div class="wi-price">٩٩٩ ر.س</div></div>
+      <div class="timer-wrap"><div class="timer-bar" style="width:65%"></div></div>
+      <div class="timer-txt">⏱️ باقي ١٦ ساعة و٤٢ دقيقة</div>
+      <div class="wi-actions">
+        <button class="buy-btn" onclick="removeWish('demo-w1')">اشتريته ✓</button>
+        <button class="del-btn" onclick="removeWish('demo-w1')">حذف</button>
+      </div>
+    </div>
+    <div class="wish-item expired" id="demo-w2">
+      <div class="wi-top"><div class="wi-name">كرسي مكتب</div><div class="wi-price">٦٥٠ ر.س</div></div>
+      <div class="timer-wrap"><div class="timer-bar" style="width:100%; background:#1D9E75;"></div></div>
+      <div class="expired-lbl">✅ انتهى المؤقت — هل لسا تبغاه؟</div>
+      <div class="wi-actions">
+        <button class="buy-btn" onclick="removeWish('demo-w2')">نعم، اشتريه 🛍️</button>
+        <button class="del-btn" onclick="removeWish('demo-w2')">لا، مو ضروري</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: PROFILE -->
+<div class="page" id="page3">
+  <div class="profile-header">
+    <div class="avatar">م</div>
+    <div class="p-name">مرام</div>
+    <div class="p-role">محللة موارد بشرية — أرامكو</div>
+    <div class="p-badge">⏱️ موظفة منذ ٣ أشهر</div>
+  </div>
+  <div class="p-stats">
+    <div class="p-stat"><div class="p-stat-n">١٤</div><div class="p-stat-l">عملية توثيق</div></div>
+    <div class="p-stat"><div class="p-stat-n">٤٢٪</div><div class="p-stat-l">إنفاق عاطفي</div></div>
+  </div>
+
+  <div class="sec-lbl">الملف المالي</div>
+  <div class="p-card">
+    <div class="p-row"><span class="p-rl">الراتب الأساسي</span><span class="p-rv gold">١٢٬٠٠٠ ر.س</span></div>
+    <div class="p-row"><span class="p-rl">بدل مواصلات</span><span class="p-rv">٨٠٠ ر.س</span></div>
+    <div class="p-row"><span class="p-rl">بدل سكن</span><span class="p-rv">١٬٥٠٠ ر.س</span></div>
+    <div class="p-row"><span class="p-rl">بدل طبي</span><span class="p-rv">٣٠٠ ر.س</span></div>
+    <div class="p-row"><span class="p-rl">إجمالي الدخل</span><span class="p-rv green">١٤٬٦٠٠ ر.س</span></div>
+  </div>
+
+  <div class="sec-lbl">التوجيه الوظيفي</div>
+  <div class="p-card">
+    <div class="p-row"><span class="p-rl">القطاع</span><span class="p-rv">شبه حكومي</span></div>
+    <div class="p-row"><span class="p-rl">تاريخ التعيين</span><span class="p-rv">١ مارس ٢٠٢٦</span></div>
+    <div class="p-row"><span class="p-rl">مرحلة التوجيه</span><span class="p-rv gold">الشهر ٣ من ١٢</span></div>
+  </div>
+
+  <div class="sec-lbl">أهدافي المالية</div>
+  <div class="goal-note">💡 أنت تحدد المبلغ المستهدف وتضيف كم وفّرت يدوياً كل شهر — التطبيق يتابع التقدم بدون ما يخمن</div>
+
+  <div class="goal-item">
+    <div class="gi-top"><div class="gi-name">💰 توفير شهري</div><div class="gi-pct">٦٥٪</div></div>
+    <div class="gi-prog"><div class="gi-fill g" style="width:65%"></div></div>
+    <div class="gi-meta"><span>وفّرت ١٨٩٥ ر.س</span><span>الهدف ٢٩٢٠ ر.س / شهر</span></div>
+  </div>
+  <div class="goal-item">
+    <div class="gi-top"><div class="gi-name">💻 لابتوب</div><div class="gi-pct">٤٠٪</div></div>
+    <div class="gi-prog"><div class="gi-fill a" style="width:40%"></div></div>
+    <div class="gi-meta"><span>جُمع ٢٤٠٠ ر.س</span><span>الهدف ٦٠٠٠ ر.س</span></div>
+  </div>
+  <div class="goal-item">
+    <div class="gi-top"><div class="gi-name">✈️ رحلة نهاية السنة</div><div class="gi-pct">١٢٪</div></div>
+    <div class="gi-prog"><div class="gi-fill a" style="width:12%"></div></div>
+    <div class="gi-meta"><span>جُمع ٦٠٠ ر.س</span><span>الهدف ٥٠٠٠ ر.س</span></div>
+  </div>
+
+  <div id="addGoalForm" style="display:none; background:#2C2418; border-radius:13px; padding:14px; margin-bottom:8px;">
+  <input type="text" class="wish-input" id="goalName" placeholder="اسم الهدف (مثال: سفرة، لابتوب...)">
+  <input type="text" class="wish-input" id="goalTarget" placeholder="المبلغ المستهدف (ر.س)">
+  <input type="text" class="wish-input" id="goalSaved" placeholder="كم وفّرت حتى الآن؟ (ر.س)">
+  <button class="add-wish-btn" onclick="saveGoal()" style="margin-top:4px;">حفظ الهدف</button>
+</div>
+<button class="add-goal-btn" onclick="toggleGoalForm()">+ أضف هدفاً جديداً</button>
+<div id="extraGoals"></div>
+  <button class="edit-btn">تعديل الملف الشخصي</button>
+  <button class="logout-btn">تسجيل الخروج</button>
+</div>
+
+<script>
+function showPage(n) {
+  document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i===n));
+  window.scrollTo(0,0);
+}
+
+// PAGE 1
+let hasImg = false, hasFeel = false;
+function checkReady() { document.getElementById('sendBtn').disabled = !(hasImg && hasFeel); }
+
+document.getElementById('file1').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    document.getElementById('prev1').src = ev.target.result;
+    document.getElementById('prev1').style.display = 'block';
+    document.getElementById('zone1').style.display = 'none';
+    document.getElementById('changeBtn').style.display = 'inline-block';
+    document.getElementById('detectBar').style.display = 'flex';
+    setTimeout(() => {
+      document.getElementById('detectBar').style.display = 'none';
+      document.getElementById('recogRow').style.display = 'block';
+      document.getElementById('amountRow').style.display = 'flex';
+      hasImg = true; checkReady();
+    }, 1400);
+  };
+  r.readAsDataURL(f);
+});
+
+function resetImg() {
+  hasImg = false;
+  document.getElementById('prev1').style.display = 'none';
+  document.getElementById('zone1').style.display = 'flex';
+  document.getElementById('changeBtn').style.display = 'none';
+  document.getElementById('detectBar').style.display = 'none';
+  document.getElementById('recogRow').style.display = 'none';
+  document.getElementById('amountRow').style.display = 'none';
+  document.getElementById('file1').value = '';
+  checkReady();
+}
+
+function selectFeel(btn) {
+  document.querySelectorAll('.feel-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  hasFeel = true; checkReady();
+}
+
+function togglePlanned() {
+  const c = document.getElementById('plannedChip');
+  c.classList.toggle('active');
+  c.querySelector('.pct').textContent = c.classList.contains('active') ? 'مخطط له ✓' : 'كان مخططاً؟ اضغط هنا لو نعم';
+}
+
+function handleSend() { alert('✅ تم التوثيق!'); }
+
+// PAGE 3
+function addWish() {
+  const name = document.getElementById('wishName').value.trim();
+  const price = document.getElementById('wishPrice').value.trim();
+  if (!name) return;
+  const id = 'w' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'wish-item'; div.id = id;
+  div.innerHTML = `
+    <div class="wi-top"><div class="wi-name">${name}</div><div class="wi-price">${price ? price + ' ر.س' : ''}</div></div>
+    <div class="timer-wrap"><div class="timer-bar" style="width:0%"></div></div>
+    <div class="timer-txt">⏱️ ٤٨ ساعة تبدأ الآن</div>
+    <div class="wi-actions">
+      <button class="buy-btn" onclick="removeWish('${id}')">اشتريته ✓</button>
+      <button class="del-btn" onclick="removeWish('${id}')">حذف</button>
+    </div>`;
+  document.getElementById('wishList').prepend(div);
+  document.getElementById('wishName').value = '';
+  document.getElementById('wishPrice').value = '';
+}
+
+function toggleGoalForm() {
+  const f = document.getElementById('addGoalForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveGoal() {
+  const name = document.getElementById('goalName').value.trim();
+  const target = parseFloat(document.getElementById('goalTarget').value) || 0;
+  const saved = parseFloat(document.getElementById('goalSaved').value) || 0;
+  if (!name || !target) return;
+  const pct = Math.min(Math.round((saved / target) * 100), 100);
+  const color = pct >= 50 ? 'g' : 'a';
+  const div = document.createElement('div');
+  div.className = 'goal-item';
+  div.innerHTML = `
+    <div class="gi-top"><div class="gi-name">${name}</div><div class="gi-pct">${pct}٪</div></div>
+    <div class="gi-prog"><div class="gi-fill ${color}" style="width:${pct}%"></div></div>
+    <div class="gi-meta"><span>جُمع ${saved.toLocaleString()} ر.س</span><span>الهدف ${target.toLocaleString()} ر.س</span></div>`;
+  document.getElementById('extraGoals').appendChild(div);
+  document.getElementById('goalName').value = '';
+  document.getElementById('goalTarget').value = '';
+  document.getElementById('goalSaved').value = '';
+  document.getElementById('addGoalForm').style.display = 'none';
+}
+
+function removeWish(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }
+}
+</script>
+</body>
+</html>
